@@ -33,6 +33,8 @@ private val Panel = Color(0xFF151821)
 private val Accent = Color(0xFFFF304F)
 private val Muted = Color(0xFF9AA3B2)
 
+private data class ToolItem(val name: String, val description: String, val status: String = "PLANNED")
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,42 +44,70 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun XNewEraApp() {
+    val tools = listOf(
+        ToolItem("Diagnostic Center", "Device checks and troubleshooting"),
+        ToolItem("FPS Counter Overlay", "Optional in-game FPS display"),
+        ToolItem("App Manager", "Installed apps and app information"),
+        ToolItem("Storage Analyzer", "Storage usage and large-file overview"),
+        ToolItem("Game Profile Manager", "Separate profiles for each game"),
+        ToolItem("Battery Monitor", "Battery level, temperature and charging"),
+        ToolItem("Update Center", "App and module version checks"),
+        ToolItem("Module Store", "Browse and inspect XNE ZIP modules"),
+        ToolItem("Game Launcher", "Manage game shortcuts"),
+        ToolItem("Device Monitor", "RAM, temperature and network"),
+        ToolItem("Resolution & DPI", "Display settings and restore"),
+        ToolItem("Touch Tools", "Touch and sensor utilities"),
+        ToolItem("Module Center", "Manage XNE ZIP modules"),
+        ToolItem("Command Shell", "ADB and command tools"),
+        ToolItem("Intelligence", "Guides and troubleshooting"),
+        ToolItem("Settings", "App preferences")
+    )
+
     MaterialTheme {
         Surface(Modifier.fillMaxSize(), color = Background) {
             Column(Modifier.padding(20.dp)) {
                 Text("X NEW ERA", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.Black)
                 Text("GAMING & DEVICE CONTROL CENTER", color = Muted, fontSize = 11.sp)
                 Spacer(Modifier.height(24.dp))
-                Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Panel),
+                    shape = RoundedCornerShape(22.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Column(Modifier.padding(18.dp)) {
                         Text("PERFORMANCE CENTER", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
-                        Text("Ready when you are.", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                        Text("Device optimization tools in one place.", color = Muted, fontSize = 13.sp)
+                        Text("Your tools. One control center.", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Text("Feature preview — system actions are not active yet.", color = Muted, fontSize = 13.sp)
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = { }, colors = ButtonDefaults.buttonColors(containerColor = Accent), shape = RoundedCornerShape(12.dp)) { Text("ONE-TAP BOOST") }
+                        Button(
+                            onClick = { },
+                            colors = ButtonDefaults.buttonColors(containerColor = Accent),
+                            shape = RoundedCornerShape(12.dp)
+                        ) { Text("ONE-TAP BOOST · PREVIEW") }
                     }
                 }
                 Spacer(Modifier.height(22.dp))
-                Text("TOOLS", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text("TOOLS & FEATURES", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(10.dp))
-                val tools = listOf(
-                    "Game Launcher" to "Manage game shortcuts",
-                    "Device Monitor" to "RAM, battery and temperature",
-                    "Resolution & DPI" to "Display settings and restore",
-                    "Touch Tools" to "Touch and sensor utilities",
-                    "Module Center" to "Manage XNE ZIP modules",
-                    "Command Shell" to "ADB and command tools",
-                    "Intelligence" to "Guides and troubleshooting",
-                    "Settings" to "App preferences"
-                )
-                LazyVerticalGrid(columns = GridCells.Fixed(2), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     items(tools) { item ->
-                        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                        Card(
+                            colors = CardDefaults.cardColors(containerColor = Panel),
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
                             Column(Modifier.padding(14.dp)) {
-                                Text(item.first, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(item.name, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 Spacer(Modifier.height(5.dp))
-                                Text(item.second, color = Muted, fontSize = 11.sp)
+                                Text(item.description, color = Muted, fontSize = 11.sp)
+                                Spacer(Modifier.height(9.dp))
+                                Text(item.status, color = Accent, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
