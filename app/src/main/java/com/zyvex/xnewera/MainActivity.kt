@@ -45,6 +45,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun XNewEraApp() {
     val tools = listOf(
+        ToolItem("Floating Crosshair", "Customizable screen reticle overlay"),
+        ToolItem("ROG Gaming Dashboard", "XNE game control and monitoring panel"),
+        ToolItem("Dynamic Island", "Live notification and media capsule"),
+        ToolItem("Floating Apps", "Movable mini windows for supported tools"),
+        ToolItem("Link File Downloader", "Download supported links and choose save folder"),
         ToolItem("Diagnostic Center", "Device checks and troubleshooting"),
         ToolItem("FPS Counter Overlay", "Optional in-game FPS display"),
         ToolItem("App Manager", "Installed apps and app information"),
