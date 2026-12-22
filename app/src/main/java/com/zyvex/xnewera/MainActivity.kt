@@ -5,9 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,17 +23,26 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
 private val Background = Color(0xFF080A10)
 private val Panel = Color(0xFF141925)
@@ -52,6 +62,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun XNewEraApp() {
+    var showLoading by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) {
+        delay(2400)
+        showLoading = false
+    }
+
     val tools = listOf(
         ToolItem("⌖", "Floating Crosshair", "Custom screen reticle"),
         ToolItem("ROG", "ROG Gaming Panel", "Gaming control dashboard"),
@@ -76,7 +92,9 @@ private fun XNewEraApp() {
     )
 
     MaterialTheme {
-        Surface(Modifier.fillMaxSize(), color = Background) {
+        if (showLoading) {
+            LoadingScreen()
+        } else Surface(Modifier.fillMaxSize(), color = Background) {
             Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(modifier = Modifier.weight(1f)) {
@@ -172,6 +190,66 @@ private fun XNewEraApp() {
                     }
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun LoadingScreen() {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "xne-loader")
+    val rotation by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(1250, easing = androidx.compose.animation.core.LinearEasing)
+        ),
+        label = "ring-rotation"
+    )
+    val progress by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = androidx.compose.animation.core.tween(2200),
+        label = "loading-progress"
+    )
+
+    Surface(Modifier.fillMaxSize(), color = Background) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 42.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(116.dp)) {
+                CircularProgressIndicator(
+                    modifier = Modifier.fillMaxSize().rotate(rotation),
+                    color = Accent,
+                    trackColor = PanelLight,
+                    strokeWidth = 3.dp
+                )
+                Surface(
+                    modifier = Modifier.size(78.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = Panel
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("X", color = Cyan, fontSize = 43.sp, fontWeight = FontWeight.Black)
+                    }
+                }
+            }
+            Spacer(Modifier.height(27.dp))
+            Text("X NEW ERA", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+            Spacer(Modifier.height(6.dp))
+            Text("GAMING CONTROL SYSTEM", color = Muted, fontSize = 9.sp, letterSpacing = 2.2.sp)
+            Spacer(Modifier.height(34.dp))
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxWidth().height(3.dp),
+                color = Accent,
+                trackColor = PanelLight
+            )
+            Spacer(Modifier.height(12.dp))
+            Text("INITIALIZING EXPERIENCE...", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Spacer(Modifier.height(8.dp))
+            Text("PLEASE WAIT", color = Muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
         }
     }
 }
