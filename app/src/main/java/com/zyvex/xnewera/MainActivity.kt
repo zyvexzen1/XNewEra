@@ -176,7 +176,7 @@ private fun XNewEraApp() {
                     "Touch Test" -> TouchTestPage()
                     "Gyroscope" -> GyroscopePage()
                     "Device" -> DeviceSummary(context)
-                    "Modules" -> ModulePage()\n                    "Module Manager" -> ModulePage()
+                    "Modules" -> ModulePage()
                     "Reseller APK" -> ResellerPage(context)
                     "Settings" -> DeviceSummary(context)
                 }
