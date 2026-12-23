@@ -58,7 +58,7 @@ private val Panel = Color(0xFF111B2A)
 private val Panel2 = Color(0xFF19283A)
 private val Blue = Color(0xFF168BFF)
 private val Cyan = Color(0xFF38D9F5)
-private val Muted = Color(0xFF91A3B8)
+internal val Muted = Color(0xFF91A3B8)
 private data class Tool(val icon: String, val title: String, val detail: String, val group: String)
 
 class MainActivity : ComponentActivity() {
@@ -154,7 +154,7 @@ private fun XNewEraApp() {
                                 Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable {
                                     selectedTab = when (tool.title) {
                                         "Game Control" -> "Game Control"
-                                        "Shizuku / ADB", "Permissions Center" -> "Permissions",
+                                        "Shizuku / ADB", "Permissions Center" -> "Permissions"
                                         "Floating Windows", "Dynamic Island" -> "Overlay"
                                         "X Music Player" -> "Music"
                                         "Ping Monitor" -> "Ping"
@@ -636,7 +636,7 @@ private fun ResellerPage(context: Context) {
 }
 
 @Composable
-private fun PageTitle(title: String, subtitle: String) {
+internal fun PageTitle(title: String, subtitle: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Black)
         Text(subtitle, color = Muted, fontSize = 11.sp)
@@ -644,7 +644,7 @@ private fun PageTitle(title: String, subtitle: String) {
 }
 
 @Composable
-private fun CardBlock(content: @Composable ColumnScope.() -> Unit) {
+internal fun CardBlock(content: @Composable ColumnScope.() -> Unit) {
     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
