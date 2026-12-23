@@ -1,78 +1,45 @@
 # X NEW ERA
 
-**Android Game Booster & Device Optimization Toolkit**
+**Android Gaming & Device Toolkit by ZYVEX**
 
-X NEW ERA is an Android app project focused on gaming tools, device monitoring, system-control integrations, and a dedicated ZIP module manager.
+X New Era is an Android project for gaming utilities, device monitoring, media playback, display tools, floating controls, and ZIP module management.
 
-## Feature roadmap
+## Main modules
 
-### Recently requested features
-1. **Floating Crosshair** — customizable on-screen reticle overlay for supported games and apps; permission-based and intended as a visual accessibility/customization tool.
-2. **ROG Gaming Dashboard** — an XNE gaming control panel with game profiles, performance information, shortcuts, and device monitoring. It is not ASUS ROG software.
-3. **Dynamic Island-style Bar** — a configurable notification/status capsule for supported live activities and media information.
-4. **Floating Apps / Mini Windows** — launch supported tools in movable overlay windows, subject to Android overlay and background restrictions.
-5. **Link File Downloader** — accept a direct download URL (including supported MediaFire links), show file name/type/size when available, download with progress, and let the user choose a destination using Android's system file picker. Android may restrict direct writes to protected app folders such as `/storage/emulated/0/Android/data/com.dts.freefiremax/`; no bypass or game-data modification is promised.
+- X Music Player — local audio playback and media controls (implementation in progress).
+- Dynamic Island-style media and notification panel.
+- Floating Windows and quick-access panel.
+- Gaming — game profiles, FPS monitor, visual crosshair, and booster profiles.
+- Display — resolution/DPI workflow, multitouch test, and gyroscope tools.
+- System — battery, device information, temperature, network, and Focus Mode.
+- X Module Store — ZIP module catalog and manager (compatibility and safety checks required).
+- Shizuku / ADB integration (permission and device support required).
+- FREE and XVIP tiers are planned; secure licensing and payment backend are not implemented.
 
-### Diagnostic and utility features
-1. **Diagnostic Center** — device checks, issue summaries, and troubleshooting guidance.
-2. **FPS Counter Overlay** — optional in-game FPS display, subject to Android compatibility and overlay permissions.
-3. **App Manager** — inspect installed apps and app information; actions depend on Android permissions.
-4. **Storage Analyzer** — show storage usage and help identify large files/categories.
-5. **Game Profile Manager** — per-game settings profiles and launch shortcuts.
-6. **Battery Monitor** — battery level, temperature, charging state, and available usage information.
-7. **Update Center** — check app and module versions and show release notes.
-8. **Module Store** — browse, inspect, and install compatible XNE ZIP modules.
+**X AI Assistant is intentionally excluded. No AI API key is required.**
 
-### Existing roadmap
-- Game Launcher and One-Tap Boost dashboard
-- Auto Game Mode and gyroscope monitor
-- RAM, temperature, and network monitoring
-- Resolution and DPI controls with reset/restore workflow
-- Touch tools, multitouch information, pointer and crosshair overlays
-- Command console with command history and safe-mode explanations
-- Shizuku API and ADB integration
-- X NEW ERA Module Engine for ZIP modules
-- X NEW ERA Intelligence for feature explanations and troubleshooting
-- Free and Premium tiers (requires a secure licensing service)
+## Platform limits
 
-## Module package layout
+Android restricts some system operations. FPS readings, overlays, resolution changes, bypass charging, background playback, protected Android/data access, and module installation depend on Android version, OEM implementation, permissions, Shizuku/ADB, or root. The app cannot promise higher FPS, lower ping, or lower device temperature. Unsupported functions must report unavailable instead of displaying fake success.
 
-```text
-XNE-MODULE.zip
-├── module.json
-├── icon.png
-├── README.md
-├── scripts/
-├── configs/
-└── assets/
-```
-
-Imported modules must be inspected before installation. Importing a ZIP must not automatically execute its scripts. Module Store entries should be verified and compatibility-checked before installation.
+ZIP modules must be inspected and compatibility-checked. Importing a ZIP must not automatically execute arbitrary scripts.
 
 ## Tech stack
 
 - Kotlin
-- Jetpack Compose
-- Android Gradle Plugin
-- Android SDK
+- Jetpack Compose / Material 3
+- Android Gradle Plugin 8.7.3
+- Kotlin 2.0.21
+- JDK 17
 
 ## Build
 
-1. Open this repository in Android Studio.
-2. Use JDK 17.
-3. Install Android SDK Platform 35.
-4. Sync Gradle and run the `app` configuration.
+Open in Android Studio, install Android SDK Platform 35, sync Gradle, then run the `app` configuration. GitHub Actions is configured to build a debug APK on pushes and manual runs.
 
 ## Development status
 
-**Early development — UI foundation / feature roadmap.**
-
-The current app source contains a starter dashboard and feature cards. These features are roadmap items, not fully working tools yet. Overlays, floating windows, notification integrations, download handling, system file access, Shizuku/ADB, real-time FPS sampling, app-management actions, detailed storage scanning, live game profiles, battery history, update delivery, module catalog/backend, system setting changes, module installation, licensing, and AI backend need implementation and device testing. Android permission and platform restrictions apply. Protected directories such as Android/data may not be writable through ordinary file access. The app does not grant root access, bypass Android restrictions, modify game data, or guarantee higher FPS.
+**Early development.** The current source includes a navigable dashboard and feature catalog. Most device-level tools are UI foundations and are not yet fully implemented or device-tested. A successful build is not the same as every listed feature being functional.
 
 ## Target device
 
-OPPO A5x CPH2725 is one intended test device. Compatibility with Android 17 and other devices still needs testing.
-
-## License
-
-No open-source license has been selected yet.
+OPPO A5x CPH2725 is one intended test device. Other Android devices require compatibility testing.
