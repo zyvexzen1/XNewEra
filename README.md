@@ -2,27 +2,20 @@
 
 **Android Gaming & Device Toolkit by ZYVEX**
 
-X New Era is an Android project for gaming utilities, device monitoring, media playback, display tools, floating controls, and ZIP module management.
+## Included in the current build
 
-## Main modules
+- Dark dashboard with tool categories for gaming, media, overlay, display, network, system, and modules.
+- Device status page reads Android version/build, model, battery percentage, RAM, and internal storage using Android APIs.
+- Reseller APK page shares/copies the official GitHub Actions distribution page.
+- Game and module catalog with explicit capability notes.
 
-- X Music Player — local audio playback and media controls (implementation in progress).
-- Dynamic Island-style media and notification panel.
-- Floating Windows and quick-access panel.
-- Gaming — game profiles, FPS monitor, visual crosshair, and booster profiles.
-- Display — resolution/DPI workflow, multitouch test, and gyroscope tools.
-- System — battery, device information, temperature, network, and Focus Mode.
-- X Module Store — ZIP module catalog and manager (compatibility and safety checks required).
-- Shizuku / ADB integration (permission and device support required).
-- FREE and XVIP tiers are planned; secure licensing and payment backend are not implemented.
+## Important limitations
 
-**X AI Assistant is intentionally excluded. No AI API key is required.**
+The reseller page currently distributes the official download link only. It does not provide reseller accounts, referral tracking, commissions, payments, or download analytics; those require a secure backend and database.
 
-## Platform limits
+Many catalog items remain planned or require additional implementation and permissions: local music playback, Dynamic Island/notification listener, floating overlays, cross-app FPS, crosshair, live ping/jitter, touch testing, gyroscope readings, resolution/DPI changes, module installation, Shizuku/ADB, and Focus/DND. The app must report unavailable functionality honestly rather than simulate success.
 
-Android restricts some system operations. FPS readings, overlays, resolution changes, bypass charging, background playback, protected Android/data access, and module installation depend on Android version, OEM implementation, permissions, Shizuku/ADB, or root. The app cannot promise higher FPS, lower ping, or lower device temperature. Unsupported functions must report unavailable instead of displaying fake success.
-
-ZIP modules must be inspected and compatibility-checked. Importing a ZIP must not automatically execute arbitrary scripts.
+Android restricts system operations. FPS readings, overlays, resolution changes, bypass charging, protected Android/data access, and module installation depend on Android version, OEM implementation, permissions, Shizuku/ADB, or root. The app cannot promise higher FPS, lower ping, or lower device temperature. ZIP modules must not automatically execute arbitrary scripts.
 
 ## Tech stack
 
@@ -34,11 +27,7 @@ ZIP modules must be inspected and compatibility-checked. Importing a ZIP must no
 
 ## Build
 
-Open in Android Studio, install Android SDK Platform 35, sync Gradle, then run the `app` configuration. GitHub Actions is configured to build a debug APK on pushes and manual runs.
-
-## Development status
-
-**Early development.** The current source includes a navigable dashboard and feature catalog. Most device-level tools are UI foundations and are not yet fully implemented or device-tested. A successful build is not the same as every listed feature being functional.
+GitHub Actions builds a debug APK on pushes to main and manual workflow dispatch. Debug builds are for testing and are not Play Store releases.
 
 ## Target device
 
