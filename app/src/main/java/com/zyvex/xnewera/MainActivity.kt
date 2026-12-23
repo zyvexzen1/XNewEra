@@ -76,11 +76,11 @@ private fun XNewEraApp() {
     val tools = remember {
         listOf(
             Tool("♫", "X Music Player", "Putar audio lokal dari penyimpanan", "Media"),
-            Tool("◉", "Dynamic Island", "Akses notifikasi tersedia; tampilan overlay belum aktif", "Overlay"),
-            Tool("▱", "Floating Windows", "Pengaturan izin overlay; jendela mengambang belum aktif", "Overlay"),
+            Tool("◉", "Dynamic Island", "Notifikasi, baterai, suhu, dan indikator mengambang", "Overlay"),
+            Tool("▱", "Floating Windows", "Panel informasi mengambang yang dapat dipindahkan", "Overlay"),
             Tool("FPS", "FPS Monitor", "Pemantauan FPS lintas aplikasi dibatasi Android", "Gaming"),
             Tool("⌖", "Crosshair", "Overlay crosshair (izin overlay)", "Gaming"),
-            Tool("🎮", "Game Profiles", "Profil game tersimpan di sesi aplikasi", "Gaming"),
+            Tool("🎮", "X Space Game", "Pusat profil gaming dan preset kontrol", "Gaming"),\n            Tool("ϟ", "Battery Balance / Xtreme", "Pilihan profil penggunaan baterai", "System"),\n            Tool("✣", "X Touch Smooth", "Pengujian respons sentuhan lokal", "Display"),\n            Tool("⌘", "Command Library", "Kumpulan diagnostik Shizuku terbatas", "System"),
             Tool("ϟ", "Game Control", "Panel profil dan preset gaming", "Gaming"),
             Tool("◌", "Ping Monitor", "Uji koneksi TCP ke server publik", "Network"),
             Tool("⇅", "Network Monitor", "Status koneksi dan penggunaan jaringan", "Network"),
@@ -90,7 +90,7 @@ private fun XNewEraApp() {
             Tool("♨", "X Cooler", "Pantau suhu baterai jika Android menyediakannya", "System"),
             Tool("▤", "Battery Monitor", "Status baterai dan pengisian", "System"),
             Tool("▦", "Device Info", "RAM, penyimpanan, Android, dan perangkat", "System"),
-            Tool("⬡", "X Module Store", "Pilih dan lihat info berkas ZIP lokal", "Modules"),
+            Tool("⬡", "X Module Store", "Katalog dan pengelola paket modul XNE", "Modules"),
             Tool("⌘", "Shizuku / ADB", "Status Shizuku dan alat shell diagnostik", "System"),
             Tool("⚙", "Permissions Center", "Floating, notifikasi, dan Jangan Ganggu", "System"),
             Tool("⏱", "Focus Mode", "Panduan pengaturan fokus perangkat", "System")
@@ -124,7 +124,7 @@ private fun XNewEraApp() {
                                     Text("XNE PERFORMANCE HUB", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                                     Spacer(Modifier.height(10.dp))
                                     Text("YOUR DEVICE.\nYOUR CONTROL.", color = Color.White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.Black)
-                                    Text("Gaming utilities dan pemantauan perangkat.", color = Color(0xFFB8C8D9), fontSize = 11.sp)
+                                    Text("Gaming • Overlay • Device control • X Modules", color = Color(0xFFB8C8D9), fontSize = 11.sp)
                                     Spacer(Modifier.height(14.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Metric("TOOLS", tools.size.toString())
@@ -151,7 +151,7 @@ private fun XNewEraApp() {
                                 Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable {
                                     selectedTab = when (tool.title) {
                                         "Game Control" -> "Game Control"
-                                        "Shizuku / ADB", "Permissions Center", "Floating Windows", "Dynamic Island" -> "Permissions"
+                                        "Shizuku / ADB", "Permissions Center" -> "Permissions"\n                                        "Floating Windows", "Dynamic Island" -> "Overlay"
                                         "X Music Player" -> "Music"
                                         "Ping Monitor" -> "Ping"
                                         "Touch Tools" -> "Touch Test"
@@ -179,7 +179,7 @@ private fun XNewEraApp() {
                             }
                         }
                     }
-                    "Game Control" -> GameControlPage()
+                    "Game Control", "X Space Game" -> GameControlPage()\n                    "Overlay" -> OverlayPage()
                     "Music" -> MusicPage()
                     "Ping" -> PingPage()
                     "Touch Test" -> TouchTestPage()
@@ -187,7 +187,7 @@ private fun XNewEraApp() {
                     "Device" -> DeviceSummary(context)
                     "Modules" -> ModulePage()
                     "Reseller APK" -> ResellerPage(context)
-                    "Settings" -> PermissionsPage(context)
+                    "Settings" -> PermissionsPage(context)\n                    "Command Library" -> PermissionsPage(context)
                     "Permissions" -> PermissionsPage(context)
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
