@@ -550,17 +550,7 @@ private fun GyroscopePage() {
 
 @Composable
 private fun ModulePage() {
-    val context = LocalContext.current
-    var selected by remember { mutableStateOf("Belum ada ZIP dipilih") }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) selected = queryDisplayName(context, uri)
-    }
-    PageTitle("X MODULE STORE", "Pilih berkas ZIP untuk pemeriksaan nama")
-    CardBlock {
-        Text(selected, color = Color.White, fontWeight = FontWeight.Bold)
-        Button(onClick = { picker.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }, modifier = Modifier.fillMaxWidth()) { Text("PILIH FILE ZIP") }
-        Text("Installer modul belum aktif. Pemilihan file tidak memasang atau menjalankan script.", color = Muted, fontSize = 10.sp)
-    }
+    XModuleManagerPage()
 }
 
 @Composable
