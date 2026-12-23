@@ -149,7 +149,7 @@ private fun XNewEraApp() {
                                         "Touch Tools" -> "Touch Test"
                                         "Gyroscope" -> "Gyroscope"
                                         "Device Info", "Battery Monitor" -> "Device"
-                                        "X Module Store" -> "Module Manager"
+                                        "X Module Store" -> "Modules"
                                         "Reseller APK" -> "Reseller APK"
                                         else -> { selectedTool = tool; selectedTab }
                                     }
