@@ -339,7 +339,7 @@ private fun DeviceSummary(context: Context) {
     val stat = StatFs(Environment.getDataDirectory().path)
     val total = stat.totalBytes / 1073741824.0
     val free = stat.availableBytes / 1073741824.0
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
         item { PageTitle("DEVICE STATUS", "Informasi yang disediakan Android") }
         item { InfoCard("DEVICE", Build.MANUFACTURER + " " + Build.MODEL) }
         item { InfoCard("ANDROID", "Android " + Build.VERSION.RELEASE + " · SDK " + Build.VERSION.SDK_INT) }
