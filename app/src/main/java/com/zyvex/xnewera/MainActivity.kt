@@ -142,7 +142,18 @@ private fun XNewEraApp() {
                         Spacer(Modifier.height(8.dp))
                         LazyVerticalGrid(columns = GridCells.Fixed(2), verticalArrangement = Arrangement.spacedBy(9.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.weight(1f)) {
                             items(visible) { tool ->
-                                Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable { selectedTool = tool }) {
+                                Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable {
+                                    selectedTab = when (tool.title) {
+                                        "X Music Player" -> "Music"
+                                        "Ping Monitor" -> "Ping"
+                                        "Touch Tools" -> "Touch Test"
+                                        "Gyroscope" -> "Gyroscope"
+                                        "Device Info", "Battery Monitor" -> "Device"
+                                        "X Module Store" -> "Module Manager"
+                                        "Reseller APK" -> "Reseller APK"
+                                        else -> { selectedTool = tool; selectedTab }
+                                    }
+                                }) {
                                     Column(Modifier.padding(12.dp)) {
                                         Surface(color = Panel2, shape = RoundedCornerShape(10.dp)) {
                                             Box(Modifier.sizeIn(minWidth = 38.dp, minHeight = 36.dp).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
@@ -165,7 +176,7 @@ private fun XNewEraApp() {
                     "Touch Test" -> TouchTestPage()
                     "Gyroscope" -> GyroscopePage()
                     "Device" -> DeviceSummary(context)
-                    "Modules" -> ModulePage()
+                    "Modules" -> ModulePage()\n                    "Module Manager" -> ModulePage()
                     "Reseller APK" -> ResellerPage(context)
                     "Settings" -> DeviceSummary(context)
                 }
