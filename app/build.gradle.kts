@@ -13,6 +13,13 @@ android {
         versionCode = 3
         versionName = "0.3.0"
     }
+    buildTypes {
+        getByName("release") {
+            // Signed release variant for direct device testing; not a Play Store signing key.
+            signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = false
+        }
+    }
     buildFeatures { compose = true }
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
