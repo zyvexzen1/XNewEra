@@ -1,6 +1,10 @@
 package com.zyvex.xnewera
 
 import android.app.ActivityManager
+import android.app.NotificationManager
+import android.content.ComponentName
+import android.provider.Settings
+import android.net.Uri
 import android.content.Context
 import android.content.Intent
 import android.hardware.Sensor
@@ -47,6 +51,8 @@ import kotlinx.coroutines.withContext
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.Locale
+import rikka.shizuku.Shizuku
+import kotlinx.coroutines.withTimeout
 
 private val Bg = Color(0xFF070B13)
 private val Panel = Color(0xFF111B2A)
@@ -86,7 +92,8 @@ private fun XNewEraApp() {
             Tool("▤", "Battery Monitor", "Status baterai dan pengisian", "System"),
             Tool("▦", "Device Info", "RAM, penyimpanan, Android, dan perangkat", "System"),
             Tool("⬡", "X Module Store", "Pilih dan lihat info berkas ZIP lokal", "Modules"),
-            Tool("⌘", "Shizuku / ADB", "Panduan izin dan batas akses Android", "System"),
+            Tool("⌘", "Shizuku / ADB", "Status Shizuku dan alat shell diagnostik", "System"),
+            Tool("⚙", "Permissions Center", "Floating, notifikasi, dan Jangan Ganggu", "System"),
             Tool("⏱", "Focus Mode", "Panduan pengaturan fokus perangkat", "System")
         )
     }
@@ -145,6 +152,7 @@ private fun XNewEraApp() {
                                 Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable {
                                     selectedTab = when (tool.title) {
                                         "Game Control" -> "Game Control"
+                                        "Shizuku / ADB", "Permissions Center", "Floating Windows", "Dynamic Island" -> "Permissions"
                                         "X Music Player" -> "Music"
                                         "Ping Monitor" -> "Ping"
                                         "Touch Tools" -> "Touch Test"
@@ -180,16 +188,15 @@ private fun XNewEraApp() {
                     "Device" -> DeviceSummary(context)
                     "Modules" -> ModulePage()
                     "Reseller APK" -> ResellerPage(context)
-                    "Settings" -> DeviceSummary(context)
+                    "Settings" -> PermissionsPage(context)
+                    "Permissions" -> PermissionsPage(context)
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    listOf("Home", "Music", "Ping", "Touch Test", "Gyroscope", "Modules", "Reseller APK", "Settings").forEach { tab ->
+                    listOf("Home", "Gaming", "Modules", "Settings").forEach { tab ->
                         Text(tab, color = if (selectedTab == tab) Cyan else Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
                             selectedTab = tab
                             selectedGroup = when (tab) {
-                                "Music" -> "Media"
-                                "Ping" -> "Network"
-                                "Touch Test", "Gyroscope" -> "Display"
+                                "Gaming" -> "Gaming"
                                 "Modules" -> "Modules"
                                 else -> "All"
                             }
@@ -207,6 +214,148 @@ private fun XNewEraApp() {
     }
 }
 
+
+
+@Composable
+private fun PermissionsPage(context: Context) {
+    val activity = context as? ComponentActivity
+    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    var refresh by remember { mutableIntStateOf(0) }
+    var shellOutput by remember { mutableStateOf("Pilih perintah diagnostik untuk melihat hasil.") }
+    var running by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val overlayGranted = remember(refresh) { Settings.canDrawOverlays(context) }
+    val dndGranted = remember(refresh) {
+        if (Build.VERSION.SDK_INT >= 23) notificationManager.isNotificationPolicyAccessGranted else false
+    }
+    val notificationGranted = remember(refresh) {
+        val enabled = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners") ?: ""
+        enabled.split(":").any { it.contains(context.packageName) && it.contains(XNotificationListener::class.java.name) }
+    }
+    val shizukuRunning = remember(refresh) { runCatching { Shizuku.pingBinder() }.getOrDefault(false) }
+    val shizukuGranted = remember(refresh) {
+        shizukuRunning && runCatching { Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED }.getOrDefault(false)
+    }
+    val commands = listOf(
+        "Info perangkat" to "getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.release",
+        "Status baterai" to "dumpsys battery",
+        "Penggunaan RAM" to "cat /proc/meminfo",
+        "Penyimpanan /data" to "df -h /data",
+        "Suhu / thermal" to "dumpsys thermalservice",
+        "Resolusi layar" to "wm size",
+        "Kepadatan layar (DPI)" to "wm density",
+        "Kecerahan layar" to "settings get system screen_brightness",
+        "Status daya" to "dumpsys power",
+        "Informasi CPU" to "cat /proc/cpuinfo"
+    )
+    PageTitle("PERMISSIONS & ACCESS", "Izin Android, Shizuku, dan Wireless ADB")
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 610.dp)) {
+        item {
+            CardBlock {
+                PermissionRow("Floating Windows", "Tampil di atas aplikasi lain", overlayGranted) {
+                    context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                }
+                PermissionRow("Notification Access", "Akses notifikasi perangkat", notificationGranted) {
+                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                }
+                PermissionRow("Jangan Ganggu (DND)", "Mengubah mode prioritas / semua suara", dndGranted) {
+                    context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                }
+                OutlinedButton(onClick = { refresh++ }, modifier = Modifier.fillMaxWidth()) { Text("PERBARUI STATUS IZIN") }
+                if (dndGranted) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            if (Build.VERSION.SDK_INT >= 23) notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+                            refresh++
+                        }, modifier = Modifier.weight(1f)) { Text("AKTIFKAN DND") }
+                        OutlinedButton(onClick = {
+                            if (Build.VERSION.SDK_INT >= 23) notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
+                            refresh++
+                        }, modifier = Modifier.weight(1f)) { Text("MATIKAN DND") }
+                    }
+                }
+            }
+        }
+        item {
+            CardBlock {
+                Text("SHIZUKU / WIRELESS ADB", color = Cyan, fontWeight = FontWeight.Black)
+                InfoCard("STATUS SERVER", if (shizukuRunning) "Shizuku aktif" else "Belum aktif")
+                InfoCard("IZIN X NEW ERA", if (shizukuGranted) "Diizinkan" else "Belum diberikan")
+                Button(onClick = {
+                    try {
+                        if (!Shizuku.pingBinder()) {
+                            context.startActivity(context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api"))
+                        } else if (!shizukuGranted) {
+                            Shizuku.requestPermission(4102)
+                        }
+                    } catch (_: Exception) {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")))
+                    }
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (!shizukuRunning) "BUKA / PASANG SHIZUKU" else if (!shizukuGranted) "MINTA IZIN SHIZUKU" else "SHIZUKU TERHUBUNG")
+                }
+                OutlinedButton(onClick = { refresh++ }, modifier = Modifier.fillMaxWidth()) { Text("CEK KONEKSI SHIZUKU") }
+                Text("Non-root: mulai server Shizuku lewat Wireless debugging di Android 11+. Setelah HP restart, server biasanya perlu dimulai lagi. Shizuku memakai hak ADB/shell, bukan otomatis root.", color = Muted, fontSize = 10.sp, lineHeight = 15.sp)
+            }
+        }
+        item {
+            CardBlock {
+                Text("SHELL DIAGNOSTIC COMMANDS", color = Cyan, fontWeight = FontWeight.Black)
+                Text("Perintah baca informasi perangkat. Hanya aktif jika Shizuku berjalan dan izin X New Era diberikan.", color = Muted, fontSize = 10.sp)
+                commands.forEach { (label, command) ->
+                    OutlinedButton(
+                        enabled = shizukuGranted && !running,
+                        onClick = {
+                            running = true
+                            shellOutput = "Menjalankan: $label..."
+                            scope.launch {
+                                shellOutput = withContext(Dispatchers.IO) {
+                                    withTimeout(15000) { runShizukuDiagnostic(command) }
+                                }
+                                running = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text(label, fontSize = 11.sp) }
+                }
+                if (running) LinearProgressIndicator(Modifier.fillMaxWidth())
+                Text("OUTPUT", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                Text(shellOutput, color = Color.White, fontSize = 10.sp, lineHeight = 14.sp)
+                Text("Terminal ini belum menerima perintah bebas. Daftar dibatasi ke diagnostik baca-saja agar tidak menjalankan perintah yang mengubah sistem tanpa kontrol.", color = Muted, fontSize = 9.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PermissionRow(title: String, subtitle: String, granted: Boolean, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(subtitle, color = Muted, fontSize = 9.sp)
+        }
+        Text(if (granted) "AKTIF" else "ATUR", color = if (granted) Cyan else Color(0xFFFFC46B), fontSize = 9.sp, fontWeight = FontWeight.Black)
+    }
+    Divider(color = Color(0xFF263A51))
+}
+
+private suspend fun runShizukuDiagnostic(command: String): String {
+    return try {
+        if (!Shizuku.pingBinder() || Shizuku.checkSelfPermission() != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return "Shizuku tidak aktif atau izin belum diberikan."
+        }
+        val method = Shizuku::class.java.getDeclaredMethod(
+            "newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java
+        ).apply { isAccessible = true }
+        val process = method.invoke(null, arrayOf("sh", "-c", command + " 2>&1"), null, null) as Process
+        val output = process.inputStream.bufferedReader().use { it.readText() }
+        val code = process.waitFor()
+        process.destroy()
+        if (output.isBlank()) "Selesai (exit $code), tidak ada output." else output.take(6000)
+    } catch (e: Exception) {
+        "Gagal: ${e.javaClass.simpleName}: ${e.message ?: "tidak diketahui"}"
+    }
+}
 
 @Composable
 private fun GameControlPage() {
