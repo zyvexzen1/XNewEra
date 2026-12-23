@@ -111,7 +111,7 @@ private fun XNewEraApp() {
                 }
                 Spacer(Modifier.height(14.dp))
                 when (selectedTab) {
-                    "Home", "Gaming", "Modules" -> {
+                    "Home", "Gaming" -> {
                         if (selectedTab == "Home") {
                             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Panel), modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF123C70), Color(0xFF10283F), Panel))).padding(18.dp)) {
