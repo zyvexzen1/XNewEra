@@ -1,33 +1,54 @@
 # X NEW ERA
 
-**Android Gaming & Device Toolkit by ZYVEX**
+**Android gaming & device toolkit by ZYVEX**
 
-## Included in the current build
+X New Era combines device information, local media tools, game-profile preferences, permission shortcuts, and Shizuku-based read-only diagnostics.
 
-- Dark dashboard with tool categories for gaming, media, overlay, display, network, system, and modules.
-- Device status page reads Android version/build, model, battery percentage, RAM, and internal storage using Android APIs.
-- Reseller APK page shares/copies the official GitHub Actions distribution page.
-- Game and module catalog with explicit capability notes.
+## Current Android app
 
-## Important limitations
+- Device summary: Android version, model, RAM, battery percentage, and internal storage.
+- Permission center: overlay permission, notification-listener permission, and Do Not Disturb access.
+- Shizuku status and permission request, with a limited set of read-only diagnostic commands.
+- Local audio picker and in-app playback.
+- TCP connection-time check to Cloudflare (not an in-game ICMP ping).
+- Basic touch test and live gyroscope readings when the sensor exists.
+- Local ZIP file selection for inspection; it does not install or execute modules.
+- Game preference profiles are currently saved only in the current screen session.
 
-The reseller page currently distributes the official download link only. It does not provide reseller accounts, referral tracking, commissions, payments, or download analytics; those require a secure backend and database.
+## Honest feature status
 
-Many catalog items remain planned or require additional implementation and permissions: local music playback, Dynamic Island/notification listener, floating overlays, cross-app FPS, crosshair, live ping/jitter, touch testing, gyroscope readings, resolution/DPI changes, module installation, Shizuku/ADB, and Focus/DND. The app must report unavailable functionality honestly rather than simulate success.
+The app does not claim to boost FPS, reduce ping, cool the phone, or change game graphics automatically. Android/OEM restrictions determine which system operations are available.
 
-Android restricts system operations. FPS readings, overlays, resolution changes, bypass charging, protected Android/data access, and module installation depend on Android version, OEM implementation, permissions, Shizuku/ADB, or root. The app cannot promise higher FPS, lower ping, or lower device temperature. ZIP modules must not automatically execute arbitrary scripts.
+The following are not yet implemented as complete features: a persistent floating-window/Dynamic Island overlay, background media notification controls, cross-app FPS readings, automatic game profile application, module installation, and a reseller account/payment system. Permission access alone does not implement those features.
+
+Shizuku diagnostics are intentionally restricted to read-only device information. The app is not root and does not bypass Android security restrictions.
+
+## Admin panel
+
+The admin panel is in `admin/index.html`. It supports PIN login, activation-code generation, Premium-code generation, code listing, status filtering, search, CSV export, and code revocation. Code values are shown once at creation; the database stores their hashes.
+
+The Edge Function is `xne-admin` in the linked Supabase project. It uses server-side PIN hash verification and a per-IP lockout after repeated failed attempts.
+
+## Publish the admin website
+
+1. Open **Settings → Pages** in the GitHub repository.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select branch **gh-pages** and folder **/(root)**, then save.
+4. The GitHub Actions workflow publishes the `admin/` directory to `gh-pages` whenever the admin files change.
+
+The admin URL is `https://zyvexzen1.github.io/XNewEra/` after GitHub Pages is enabled and the first deployment succeeds.
+
+## Build Android APK
+
+GitHub Actions builds a debug APK from `main`. Open the **Build X New Era APK** workflow, select a successful run, and download the `X-New-Era-debug` artifact. Debug APKs are for testing, not Play Store releases.
 
 ## Tech stack
 
-- Kotlin
-- Jetpack Compose / Material 3
+- Kotlin, Jetpack Compose, Material 3
 - Android Gradle Plugin 8.7.3
 - Kotlin 2.0.21
 - JDK 17
-
-## Build
-
-GitHub Actions builds a debug APK on pushes to main and manual workflow dispatch. Debug builds are for testing and are not Play Store releases.
+- Supabase Edge Functions and PostgreSQL for admin code management
 
 ## Target device
 
