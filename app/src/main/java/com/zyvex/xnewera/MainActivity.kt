@@ -76,8 +76,8 @@ private fun XNewEraApp() {
     val tools = remember {
         listOf(
             Tool("♫", "X Music Player", "Putar audio lokal dari penyimpanan", "Media"),
-            Tool("◉", "Dynamic Island", "Panel media/notifikasi (izin khusus diperlukan)", "Overlay"),
-            Tool("▱", "Floating Windows", "Pintasan mengambang (izin overlay)", "Overlay"),
+            Tool("◉", "Dynamic Island", "Akses notifikasi tersedia; tampilan overlay belum aktif", "Overlay"),
+            Tool("▱", "Floating Windows", "Pengaturan izin overlay; jendela mengambang belum aktif", "Overlay"),
             Tool("FPS", "FPS Monitor", "Pemantauan FPS lintas aplikasi dibatasi Android", "Gaming"),
             Tool("⌖", "Crosshair", "Overlay crosshair (izin overlay)", "Gaming"),
             Tool("🎮", "Game Profiles", "Profil game tersimpan di sesi aplikasi", "Gaming"),
@@ -307,10 +307,15 @@ private fun PermissionsPage(context: Context) {
                             running = true
                             shellOutput = "Menjalankan: $label..."
                             scope.launch {
-                                shellOutput = withContext(Dispatchers.IO) {
-                                    withTimeout(15000) { runShizukuDiagnostic(command) }
+                                try {
+                                    shellOutput = withContext(Dispatchers.IO) {
+                                        withTimeout(15000) { runShizukuDiagnostic(command) }
+                                    }
+                                } catch (e: Exception) {
+                                    shellOutput = "Perintah gagal: ${e.message ?: e.javaClass.simpleName}"
+                                } finally {
+                                    running = false
                                 }
-                                running = false
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
