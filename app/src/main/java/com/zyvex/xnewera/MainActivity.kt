@@ -3,16 +3,26 @@ package com.zyvex.xnewera
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.media.MediaPlayer
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
+import android.provider.OpenableColumns
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -25,10 +35,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.util.Locale
 
 private val Bg = Color(0xFF070B13)
@@ -53,30 +70,30 @@ private fun XNewEraApp() {
     val context = LocalContext.current
     val tools = remember {
         listOf(
-            Tool("♫", "X Music Player", "Pilih dan putar audio lokal", "Media"),
-            Tool("◉", "Dynamic Island", "Panel media/notifikasi; perlu izin khusus", "Overlay"),
-            Tool("▱", "Floating Windows", "Pintasan mengambang; perlu izin overlay", "Overlay"),
+            Tool("♫", "X Music Player", "Putar audio lokal dari penyimpanan", "Media"),
+            Tool("◉", "Dynamic Island", "Panel media/notifikasi (izin khusus diperlukan)", "Overlay"),
+            Tool("▱", "Floating Windows", "Pintasan mengambang (izin overlay)", "Overlay"),
             Tool("FPS", "FPS Monitor", "Pemantauan FPS lintas aplikasi dibatasi Android", "Gaming"),
-            Tool("⌖", "Crosshair", "Overlay visual; perlu izin tampil di atas aplikasi", "Gaming"),
-            Tool("🎮", "Game Profiles", "Daftar profil game dan catatan pengaturan", "Gaming"),
-            Tool("ϟ", "Game Booster", "Pintasan pengaturan; tidak menjamin FPS meningkat", "Gaming"),
-            Tool("◌", "Ping Monitor", "Tes latensi koneksi internet", "Network"),
-            Tool("⇅", "Network Monitor", "Status dan penggunaan jaringan", "Network"),
-            Tool("▣", "Resolution & DPI", "Panduan perubahan melalui ADB/Shizuku", "Display"),
-            Tool("✣", "Touch Tools", "Area uji sentuhan dan multitouch", "Display"),
-            Tool("◈", "Gyroscope", "Pemeriksaan sensor giroskop perangkat", "Display"),
-            Tool("♨", "X Cooler", "Pantau kondisi suhu yang tersedia", "System"),
-            Tool("▤", "Battery Monitor", "Informasi level dan status baterai", "System"),
-            Tool("▦", "Device Info", "Informasi perangkat, RAM, dan penyimpanan", "System"),
-            Tool("⬡", "X Module Store", "Manajemen katalog ZIP lokal; cek kompatibilitas", "Modules"),
-            Tool("⌘", "Shizuku / ADB", "Panduan koneksi dan batas izin", "System"),
-            Tool("⏱", "Focus Mode", "Panduan fokus; DND memerlukan izin pengguna", "System")
+            Tool("⌖", "Crosshair", "Overlay crosshair (izin overlay)", "Gaming"),
+            Tool("🎮", "Game Profiles", "Profil game tersimpan di sesi aplikasi", "Gaming"),
+            Tool("ϟ", "Game Booster", "Pintasan alat; bukan pengubah performa ajaib", "Gaming"),
+            Tool("◌", "Ping Monitor", "Uji koneksi TCP ke server publik", "Network"),
+            Tool("⇅", "Network Monitor", "Status koneksi dan penggunaan jaringan", "Network"),
+            Tool("▣", "Resolution & DPI", "Panduan ADB/Shizuku; belum mengubah sistem", "Display"),
+            Tool("✣", "Touch Tools", "Tes ketukan layar di area aplikasi", "Display"),
+            Tool("◈", "Gyroscope", "Baca sensor giroskop jika tersedia", "Display"),
+            Tool("♨", "X Cooler", "Pantau suhu baterai jika Android menyediakannya", "System"),
+            Tool("▤", "Battery Monitor", "Status baterai dan pengisian", "System"),
+            Tool("▦", "Device Info", "RAM, penyimpanan, Android, dan perangkat", "System"),
+            Tool("⬡", "X Module Store", "Pilih dan lihat info berkas ZIP lokal", "Modules"),
+            Tool("⌘", "Shizuku / ADB", "Panduan izin dan batas akses Android", "System"),
+            Tool("⏱", "Focus Mode", "Panduan pengaturan fokus perangkat", "System")
         )
     }
     val groups = listOf("All", "Gaming", "Media", "Overlay", "Display", "Network", "System", "Modules")
     var selectedGroup by remember { mutableStateOf("All") }
-    var selectedTool by remember { mutableStateOf<Tool?>(null) }
     var selectedTab by remember { mutableStateOf("Home") }
+    var selectedTool by remember { mutableStateOf<Tool?>(null) }
     val visible = tools.filter { selectedGroup == "All" || it.group == selectedGroup }
 
     MaterialTheme(colorScheme = darkColorScheme(primary = Blue, secondary = Cyan, background = Bg, surface = Panel)) {
@@ -89,84 +106,88 @@ private fun XNewEraApp() {
                         Text("DEVICE & GAMING CONTROL", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
                     }
                     Surface(color = Panel2, shape = RoundedCornerShape(50)) {
-                        Text("ZYVEX  •  FREE", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                        Text("ZYVEX • FREE", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                     }
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(14.dp))
                 when (selectedTab) {
                     "Home", "Gaming", "Modules" -> {
                         if (selectedTab == "Home") {
                             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Panel), modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF123C70), Color(0xFF10283F), Panel))).padding(19.dp)) {
+                                Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF123C70), Color(0xFF10283F), Panel))).padding(18.dp)) {
                                     Text("XNE PERFORMANCE HUB", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                                    Spacer(Modifier.height(12.dp))
-                                    Text("YOUR DEVICE.\nYOUR CONTROL.", color = Color.White, fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Black)
-                                    Spacer(Modifier.height(7.dp))
-                                    Text("Gaming utilities, pemantauan, dan kontrol perangkat.", color = Color(0xFFB8C8D9), fontSize = 11.sp)
-                                    Spacer(Modifier.height(16.dp))
+                                    Spacer(Modifier.height(10.dp))
+                                    Text("YOUR DEVICE.\nYOUR CONTROL.", color = Color.White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.Black)
+                                    Text("Gaming utilities dan pemantauan perangkat.", color = Color(0xFFB8C8D9), fontSize = 11.sp)
+                                    Spacer(Modifier.height(14.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Metric("MODE", "BALANCE")
                                         Metric("TOOLS", tools.size.toString())
-                                        Metric("EDITION", "FREE")
+                                        Metric("MODE", "BALANCE")
+                                        Metric("BUILD", "BETA")
                                     }
                                 }
                             }
-                            Spacer(Modifier.height(17.dp))
+                            Spacer(Modifier.height(14.dp))
                         } else {
                             Text(selectedTab.uppercase(), color = Cyan, fontSize = 18.sp, fontWeight = FontWeight.Black)
-                            Text(if (selectedTab == "Gaming") "Pilih alat gaming" else "Katalog modul", color = Muted, fontSize = 11.sp)
-                            Spacer(Modifier.height(10.dp))
-                            selectedGroup = if (selectedTab == "Gaming") "Gaming" else "Modules"
+                            Text("Pilih alat yang tersedia", color = Muted, fontSize = 11.sp)
                         }
                         Text("CONTROL CENTER", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text("Pilih kategori atau buka alat", color = Muted, fontSize = 11.sp)
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(8.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                             items(groups) { group ->
                                 FilterChip(selected = selectedGroup == group, onClick = { selectedGroup = group }, label = { Text(group, fontSize = 10.sp) })
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(8.dp))
                         LazyVerticalGrid(columns = GridCells.Fixed(2), verticalArrangement = Arrangement.spacedBy(9.dp), horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.weight(1f)) {
                             items(visible) { tool ->
                                 Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable { selectedTool = tool }) {
-                                    Column(Modifier.padding(13.dp)) {
+                                    Column(Modifier.padding(12.dp)) {
                                         Surface(color = Panel2, shape = RoundedCornerShape(10.dp)) {
                                             Box(Modifier.sizeIn(minWidth = 38.dp, minHeight = 36.dp).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
                                                 Text(tool.icon, color = Cyan, fontSize = if (tool.icon.length > 2) 11.sp else 19.sp, fontWeight = FontWeight.Bold)
                                             }
                                         }
-                                        Spacer(Modifier.height(9.dp))
+                                        Spacer(Modifier.height(8.dp))
                                         Text(tool.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                         Spacer(Modifier.height(3.dp))
                                         Text(tool.detail, color = Muted, fontSize = 9.sp, lineHeight = 12.sp, minLines = 2)
                                         Spacer(Modifier.height(7.dp))
-                                        Text("BUKA  →", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        Text("BUKA →", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
                         }
                     }
+                    "Music" -> MusicPage()
+                    "Ping" -> PingPage()
+                    "Touch Test" -> TouchTestPage()
+                    "Gyroscope" -> GyroscopePage()
+                    "Device" -> DeviceSummary(context)
+                    "Modules" -> ModulePage()
                     "Reseller APK" -> ResellerPage(context)
                     "Settings" -> DeviceSummary(context)
                 }
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceAround) {
-                    listOf("Home", "Gaming", "Modules", "Reseller APK", "Settings").forEach { tab ->
-                        Text(tab, color = if (selectedTab == tab) Cyan else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
+                Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    listOf("Home", "Music", "Ping", "Touch Test", "Gyroscope", "Modules", "Reseller APK", "Settings").forEach { tab ->
+                        Text(tab, color = if (selectedTab == tab) Cyan else Muted, fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable {
                             selectedTab = tab
-                            when (tab) {
-                                "Home" -> selectedGroup = "All"
-                                "Gaming" -> selectedGroup = "Gaming"
-                                "Modules" -> selectedGroup = "Modules"
+                            selectedGroup = when (tab) {
+                                "Music" -> "Media"
+                                "Ping" -> "Network"
+                                "Touch Test", "Gyroscope" -> "Display"
+                                "Modules" -> "Modules"
+                                else -> "All"
                             }
-                        }.padding(horizontal = 3.dp, vertical = 8.dp))
+                        }.padding(vertical = 8.dp, horizontal = 2.dp))
                     }
                 }
             }
             selectedTool?.let { tool ->
                 AlertDialog(onDismissRequest = { selectedTool = null }, containerColor = Panel,
                     title = { Text(tool.title, color = Color.White, fontWeight = FontWeight.Bold) },
-                    text = { Text(tool.detail + ".\n\nBagian ini masih dalam pengembangan. Aplikasi akan menampilkan status tidak tersedia jika Android atau perangkat tidak memberi akses; tidak ada klaim optimasi palsu.", color = Muted, fontSize = 12.sp) },
+                    text = { Text(tool.detail + ".\n\nGunakan tab khusus untuk fitur yang sudah aktif. Fitur sistem lanjutan masih membutuhkan izin dan implementasi tambahan.", color = Muted, fontSize = 12.sp) },
                     confirmButton = { TextButton(onClick = { selectedTool = null }) { Text("Mengerti", color = Cyan) } })
             }
         }
@@ -174,69 +195,189 @@ private fun XNewEraApp() {
 }
 
 @Composable
-private fun ResellerPage(context: Context) {
-    val downloadLink = "https://github.com/zyvexzen1/XNewEra/actions"
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("RESELLER APK", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black)
-        Text("Bagikan tautan resmi X New Era kepada pengguna.", color = Muted, fontSize = 12.sp)
-        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("OFFICIAL DISTRIBUTION", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Text("X New Era — ZYVEX", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                Text("Gunakan tautan resmi agar pengguna mendapatkan build yang diterbitkan dari repositori proyek.", color = Muted, fontSize = 11.sp)
-                Button(onClick = {
-                    val send = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "X New Era APK")
-                        putExtra(Intent.EXTRA_TEXT, "Download X New Era APK resmi: $downloadLink")
-                    }
-                    context.startActivity(Intent.createChooser(send, "Bagikan X New Era"))
-                }, modifier = Modifier.fillMaxWidth()) { Text("BAGIKAN LINK APK") }
-                OutlinedButton(onClick = {
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("X New Era APK", downloadLink))
-                }, modifier = Modifier.fillMaxWidth()) { Text("SALIN LINK RESMI") }
+private fun MusicPage() {
+    val context = LocalContext.current
+    var uri by remember { mutableStateOf<Uri?>(null) }
+    var title by remember { mutableStateOf("Belum ada audio dipilih") }
+    var status by remember { mutableStateOf("Pilih file audio dari perangkat.") }
+    var player by remember { mutableStateOf<MediaPlayer?>(null) }
+    var playing by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { selected ->
+        if (selected != null) {
+            uri = selected
+            title = queryDisplayName(context, selected)
+            player?.release()
+            player = MediaPlayer().apply {
+                setOnPreparedListener { it.start(); playing = true; status = "Memutar audio" }
+                setOnCompletionListener { playing = false; status = "Selesai" }
+                setOnErrorListener { _, _, _ -> playing = false; status = "Format audio tidak dapat diputar"; true }
+                try { setDataSource(context, selected); prepareAsync(); status = "Memuat audio..." }
+                catch (e: Exception) { status = "Gagal membuka audio: " + (e.message ?: "error") }
             }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("STATUS PROGRAM", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                Text("Distribusi link aktif", color = Color.White, fontWeight = FontWeight.Bold)
-                Text("Pelacakan reseller, komisi, pembayaran, dan statistik penjualan belum tersedia karena membutuhkan server dan database. Halaman ini tidak menghitung komisi palsu.", color = Muted, fontSize = 11.sp)
+    }
+    DisposableEffect(Unit) { onDispose { player?.release(); player = null } }
+    PageTitle("X MUSIC PLAYER", "Pemutar audio lokal")
+    CardBlock {
+        Text(title, color = Color.White, fontWeight = FontWeight.Bold)
+        Text(status, color = Muted, fontSize = 11.sp)
+        Button(onClick = { picker.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth()) { Text("PILIH AUDIO") }
+        OutlinedButton(onClick = {
+            val p = player
+            if (p != null) {
+                if (p.isPlaying) { p.pause(); playing = false; status = "Dijeda" }
+                else { p.start(); playing = true; status = "Memutar audio" }
             }
+        }, enabled = player != null, modifier = Modifier.fillMaxWidth()) { Text(if (playing) "PAUSE" else "PLAY") }
+        OutlinedButton(onClick = { player?.seekTo(0); player?.start(); playing = player != null }, enabled = player != null, modifier = Modifier.fillMaxWidth()) { Text("PUTAR ULANG") }
+    }
+    Text("Catatan: pemutar ini berjalan saat halaman aplikasi aktif; kontrol notifikasi/background service belum ditambahkan.", color = Muted, fontSize = 10.sp)
+}
+
+@Composable
+private fun PingPage() {
+    val scope = rememberCoroutineScope()
+    var result by remember { mutableStateOf("Belum dites") }
+    var busy by remember { mutableStateOf(false) }
+    PageTitle("PING MONITOR", "Uji koneksi TCP ke Cloudflare (1.1.1.1:443)")
+    CardBlock {
+        Text(result, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Button(enabled = !busy, onClick = {
+            busy = true
+            result = "Menguji koneksi..."
+            scope.launch {
+                val measurement = withContext(Dispatchers.IO) {
+                    try {
+                        val start = System.nanoTime()
+                        Socket().use { it.connect(InetSocketAddress("1.1.1.1", 443), 3000) }
+                        ((System.nanoTime() - start) / 1_000_000.0).let { String.format(Locale.US, "%.0f ms", it) }
+                    } catch (_: Exception) { "Koneksi gagal / timeout" }
+                }
+                result = measurement
+                busy = false
+            }
+        }, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "TESTING..." else "MULAI TES") }
+    }
+    Text("Ini waktu koneksi TCP, bukan ping ICMP game. Hasil dapat berbeda dari ping Mobile Legends.", color = Muted, fontSize = 10.sp)
+}
+
+@Composable
+private fun TouchTestPage() {
+    var taps by remember { mutableIntStateOf(0) }
+    PageTitle("TOUCH TEST", "Area uji sentuhan dasar")
+    CardBlock {
+        Text("Jumlah ketukan: $taps", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.fillMaxWidth().height(260.dp).background(Panel2, RoundedCornerShape(16.dp)).pointerInput(Unit) { detectTapGestures { taps++ } }, contentAlignment = Alignment.Center) {
+            Text("SENTUH AREA INI", color = Cyan, fontWeight = FontWeight.Bold)
         }
+        OutlinedButton(onClick = { taps = 0 }, modifier = Modifier.fillMaxWidth()) { Text("RESET") }
+    }
+    Text("Tes dasar satu area. Ini bukan pengukuran multi-touch simultan.", color = Muted, fontSize = 10.sp)
+}
+
+@Composable
+private fun GyroscopePage() {
+    val context = LocalContext.current
+    var values by remember { mutableStateOf("Mencari sensor...") }
+    var available by remember { mutableStateOf(false) }
+    DisposableEffect(context) {
+        val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val sensor = manager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
+        available = sensor != null
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                values = String.format(Locale.US, "X %.3f\nY %.3f\nZ %.3f rad/s", event.values[0], event.values[1], event.values[2])
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+        if (sensor != null) manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        else values = "Sensor giroskop tidak tersedia"
+        onDispose { manager.unregisterListener(listener) }
+    }
+    PageTitle("GYROSCOPE", "Pembacaan sensor langsung")
+    CardBlock {
+        Text(if (available) "SENSOR TERDETEKSI" else "SENSOR TIDAK TERSEDIA", color = Cyan, fontWeight = FontWeight.Bold)
+        Text(values, color = Color.White, fontSize = 18.sp)
+    }
+}
+
+@Composable
+private fun ModulePage() {
+    val context = LocalContext.current
+    var selected by remember { mutableStateOf("Belum ada ZIP dipilih") }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) selected = queryDisplayName(context, uri)
+    }
+    PageTitle("X MODULE STORE", "Pilih berkas ZIP untuk pemeriksaan nama")
+    CardBlock {
+        Text(selected, color = Color.White, fontWeight = FontWeight.Bold)
+        Button(onClick = { picker.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }, modifier = Modifier.fillMaxWidth()) { Text("PILIH FILE ZIP") }
+        Text("Installer modul belum aktif. Pemilihan file tidak memasang atau menjalankan script.", color = Muted, fontSize = 10.sp)
     }
 }
 
 @Composable
 private fun DeviceSummary(context: Context) {
-    val batteryIntent = remember { context.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
-    val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-    val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-    val percent = if (level >= 0 && scale > 0) (level * 100 / scale).toString() + "%" else "Tidak tersedia"
-    val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    val battery = remember { context.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED)) }
+    val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+    val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+    val percent = if (level >= 0 && scale > 0) "$" + (level * 100 / scale) + "%" else "Tidak tersedia"
+    val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val memory = ActivityManager.MemoryInfo()
-    activityManager.getMemoryInfo(memory)
-    val ram = String.format(Locale.US, "%.1f GB", memory.totalMem / 1073741824.0)
+    manager.getMemoryInfo(memory)
     val stat = StatFs(Environment.getDataDirectory().path)
     val total = stat.totalBytes / 1073741824.0
     val free = stat.availableBytes / 1073741824.0
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("DEVICE STATUS", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-        InfoCard("DEVICE", Build.MANUFACTURER + " " + Build.MODEL)
-        InfoCard("ANDROID", "Android " + Build.VERSION.RELEASE + " · SDK " + Build.VERSION.SDK_INT)
-        InfoCard("BATTERY", percent)
-        InfoCard("TOTAL RAM", ram)
-        InfoCard("INTERNAL STORAGE", String.format(Locale.US, "%.1f GB total · %.1f GB tersedia", total, free))
-        InfoCard("BUILD", Build.DISPLAY)
-        Text("Angka berasal dari API Android yang tersedia dan dapat berbeda dari kapasitas pemasaran perangkat.", color = Muted, fontSize = 10.sp)
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth().weight(1f)) {
+        item { PageTitle("DEVICE STATUS", "Informasi yang disediakan Android") }
+        item { InfoCard("DEVICE", Build.MANUFACTURER + " " + Build.MODEL) }
+        item { InfoCard("ANDROID", "Android " + Build.VERSION.RELEASE + " · SDK " + Build.VERSION.SDK_INT) }
+        item { InfoCard("BATTERY", percent) }
+        item { InfoCard("TOTAL RAM", String.format(Locale.US, "%.1f GB", memory.totalMem / 1073741824.0)) }
+        item { InfoCard("RAM AVAILABLE", String.format(Locale.US, "%.1f GB", memory.availMem / 1073741824.0)) }
+        item { InfoCard("INTERNAL STORAGE", String.format(Locale.US, "%.1f GB total · %.1f GB tersedia", total, free)) }
+        item { InfoCard("BUILD", Build.DISPLAY) }
+    }
+}
+
+@Composable
+private fun ResellerPage(context: Context) {
+    val link = "https://github.com/zyvexzen1/XNewEra/actions"
+    PageTitle("RESELLER APK", "Distribusi tautan resmi X New Era")
+    CardBlock {
+        Text("X NEW ERA — ZYVEX", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Text("Bagikan halaman build resmi. Pastikan hanya membagikan rilis yang sudah diuji.", color = Muted, fontSize = 11.sp)
+        Button(onClick = {
+            val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "Download X New Era: $link") }
+            context.startActivity(Intent.createChooser(send, "Bagikan APK"))
+        }, modifier = Modifier.fillMaxWidth()) { Text("BAGIKAN LINK APK") }
+        OutlinedButton(onClick = {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("X New Era", link))
+        }, modifier = Modifier.fillMaxWidth()) { Text("SALIN LINK") }
+    }
+    Text("Akun reseller, referral, komisi, dan pembayaran belum tersedia; perlu backend.", color = Muted, fontSize = 10.sp)
+}
+
+@Composable
+private fun PageTitle(title: String, subtitle: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Black)
+        Text(subtitle, color = Muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun CardBlock(content: @Composable ColumnScope.() -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
     }
 }
 
 @Composable
 private fun InfoCard(label: String, value: String) {
     Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(13.dp)) {
             Text(label, color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(4.dp))
             Text(value, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -252,4 +393,12 @@ private fun Metric(label: String, value: String) {
             Text(value, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
     }
+}
+
+private fun queryDisplayName(context: Context, uri: Uri): String {
+    var name = uri.lastPathSegment ?: "Selected file"
+    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+        if (cursor.moveToFirst()) name = cursor.getString(0) ?: name
+    }
+    return name
 }
