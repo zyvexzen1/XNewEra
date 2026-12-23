@@ -80,7 +80,10 @@ private fun XNewEraApp() {
             Tool("▱", "Floating Windows", "Panel informasi mengambang yang dapat dipindahkan", "Overlay"),
             Tool("FPS", "FPS Monitor", "Pemantauan FPS lintas aplikasi dibatasi Android", "Gaming"),
             Tool("⌖", "Crosshair", "Overlay crosshair (izin overlay)", "Gaming"),
-            Tool("🎮", "X Space Game", "Pusat profil gaming dan preset kontrol", "Gaming"),\n            Tool("ϟ", "Battery Balance / Xtreme", "Pilihan profil penggunaan baterai", "System"),\n            Tool("✣", "X Touch Smooth", "Pengujian respons sentuhan lokal", "Display"),\n            Tool("⌘", "Command Library", "Kumpulan diagnostik Shizuku terbatas", "System"),
+            Tool("🎮", "X Space Game", "Pusat profil gaming dan preset kontrol", "Gaming"),
+            Tool("ϟ", "Battery Balance / Xtreme", "Pilihan profil penggunaan baterai", "System"),
+            Tool("✣", "X Touch Smooth", "Pengujian respons sentuhan lokal", "Display"),
+            Tool("⌘", "Command Library", "Kumpulan diagnostik Shizuku terbatas", "System"),
             Tool("ϟ", "Game Control", "Panel profil dan preset gaming", "Gaming"),
             Tool("◌", "Ping Monitor", "Uji koneksi TCP ke server publik", "Network"),
             Tool("⇅", "Network Monitor", "Status koneksi dan penggunaan jaringan", "Network"),
@@ -151,7 +154,8 @@ private fun XNewEraApp() {
                                 Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable {
                                     selectedTab = when (tool.title) {
                                         "Game Control" -> "Game Control"
-                                        "Shizuku / ADB", "Permissions Center" -> "Permissions"\n                                        "Floating Windows", "Dynamic Island" -> "Overlay"
+                                        "Shizuku / ADB", "Permissions Center" -> "Permissions",
+                                        "Floating Windows", "Dynamic Island" -> "Overlay"
                                         "X Music Player" -> "Music"
                                         "Ping Monitor" -> "Ping"
                                         "Touch Tools" -> "Touch Test"
@@ -179,7 +183,8 @@ private fun XNewEraApp() {
                             }
                         }
                     }
-                    "Game Control", "X Space Game" -> GameControlPage()\n                    "Overlay" -> OverlayPage()
+                    "Game Control", "X Space Game" -> GameControlPage()
+                    "Overlay" -> OverlayPage()
                     "Music" -> MusicPage()
                     "Ping" -> PingPage()
                     "Touch Test" -> TouchTestPage()
@@ -187,7 +192,8 @@ private fun XNewEraApp() {
                     "Device" -> DeviceSummary(context)
                     "Modules" -> ModulePage()
                     "Reseller APK" -> ResellerPage(context)
-                    "Settings" -> PermissionsPage(context)\n                    "Command Library" -> PermissionsPage(context)
+                    "Settings" -> PermissionsPage(context)
+                    "Command Library" -> PermissionsPage(context)
                     "Permissions" -> PermissionsPage(context)
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -546,6 +552,39 @@ private fun GyroscopePage() {
         Text(if (available) "SENSOR TERDETEKSI" else "SENSOR TIDAK TERSEDIA", color = Cyan, fontWeight = FontWeight.Bold)
         Text(values, color = Color.White, fontSize = 18.sp)
     }
+}
+
+@Composable
+private fun OverlayPage() {
+    val context = LocalContext.current
+    var active by remember { mutableStateOf(false) }
+    var mode by remember { mutableStateOf("island") }
+    PageTitle("X OVERLAY", "Dynamic Island dan panel mengambang")
+    CardBlock {
+        Text("Pilih tampilan overlay", color = Color.White, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = mode == "island", onClick = { mode = "island" }, label = { Text("Dynamic Island") })
+            FilterChip(selected = mode == "panel", onClick = { mode = "panel" }, label = { Text("Floating Panel") })
+        }
+        Text(if (active) "Overlay dimulai. Jika belum terlihat, periksa izin tampil di atas aplikasi." else "Overlay belum berjalan.", color = Muted, fontSize = 11.sp)
+        Button(onClick = {
+            if (!Settings.canDrawOverlays(context)) {
+                context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+            } else {
+                val intent = Intent(context, XOverlayService::class.java).apply {
+                    action = XOverlayService.ACTION_START
+                    putExtra(XOverlayService.EXTRA_MODE, mode)
+                }
+                if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent) else context.startService(intent)
+                active = true
+            }
+        }, modifier = Modifier.fillMaxWidth()) { Text("AKTIFKAN OVERLAY") }
+        OutlinedButton(onClick = {
+            context.startService(Intent(context, XOverlayService::class.java).apply { action = XOverlayService.ACTION_STOP })
+            active = false
+        }, modifier = Modifier.fillMaxWidth()) { Text("MATIKAN OVERLAY") }
+    }
+    Text("Overlay membutuhkan izin tampil di atas aplikasi. Layanan memakai notifikasi permanen selama aktif.", color = Muted, fontSize = 10.sp)
 }
 
 @Composable
