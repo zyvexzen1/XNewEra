@@ -12,7 +12,6 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
@@ -218,7 +217,6 @@ private fun XNewEraApp() {
 
 @Composable
 private fun PermissionsPage(context: Context) {
-    val activity = context as? ComponentActivity
     val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     var refresh by remember { mutableIntStateOf(0) }
     var shellOutput by remember { mutableStateOf("Pilih perintah diagnostik untuk melihat hasil.") }
@@ -284,7 +282,7 @@ private fun PermissionsPage(context: Context) {
                 Button(onClick = {
                     try {
                         if (!Shizuku.pingBinder()) {
-                            context.startActivity(context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api"))
+                            context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")?.let { context.startActivity(it) } ?: context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")) )
                         } else if (!shizukuGranted) {
                             Shizuku.requestPermission(4102)
                         }
