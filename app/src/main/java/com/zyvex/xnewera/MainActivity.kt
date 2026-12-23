@@ -76,7 +76,7 @@ private fun XNewEraApp() {
             Tool("FPS", "FPS Monitor", "Pemantauan FPS lintas aplikasi dibatasi Android", "Gaming"),
             Tool("⌖", "Crosshair", "Overlay crosshair (izin overlay)", "Gaming"),
             Tool("🎮", "Game Profiles", "Profil game tersimpan di sesi aplikasi", "Gaming"),
-            Tool("ϟ", "Game Booster", "Pintasan alat; bukan pengubah performa ajaib", "Gaming"),
+            Tool("ϟ", "Game Control", "Panel profil dan preset gaming", "Gaming"),
             Tool("◌", "Ping Monitor", "Uji koneksi TCP ke server publik", "Network"),
             Tool("⇅", "Network Monitor", "Status koneksi dan penggunaan jaringan", "Network"),
             Tool("▣", "Resolution & DPI", "Panduan ADB/Shizuku; belum mengubah sistem", "Display"),
@@ -144,6 +144,7 @@ private fun XNewEraApp() {
                             items(visible) { tool ->
                                 Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(17.dp), modifier = Modifier.fillMaxWidth().clickable {
                                     selectedTab = when (tool.title) {
+                                        "Game Control" -> "Game Control"
                                         "X Music Player" -> "Music"
                                         "Ping Monitor" -> "Ping"
                                         "Touch Tools" -> "Touch Test"
@@ -171,6 +172,7 @@ private fun XNewEraApp() {
                             }
                         }
                     }
+                    "Game Control" -> GameControlPage()
                     "Music" -> MusicPage()
                     "Ping" -> PingPage()
                     "Touch Test" -> TouchTestPage()
@@ -201,6 +203,88 @@ private fun XNewEraApp() {
                     text = { Text(tool.detail + ".\n\nGunakan tab khusus untuk fitur yang sudah aktif. Fitur sistem lanjutan masih membutuhkan izin dan implementasi tambahan.", color = Muted, fontSize = 12.sp) },
                     confirmButton = { TextButton(onClick = { selectedTool = null }) { Text("Mengerti", color = Cyan) } })
             }
+        }
+    }
+}
+
+
+@Composable
+private fun GameControlPage() {
+    var selectedGame by remember { mutableStateOf("Mobile Legends") }
+    var mode by remember { mutableStateOf("BALANCED") }
+    var graphics by remember { mutableStateOf("Smooth") }
+    var frame by remember { mutableStateOf("High") }
+    val games = listOf("Mobile Legends", "Free Fire", "PUBG Mobile", "Genshin Impact")
+    PageTitle("X GAME CONTROL", "Gaming profile & control center")
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF102C55)),
+        shape = RoundedCornerShape(22.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF0757A8), Color(0xFF101D39), Panel))).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("PERFORMA MAKSIMAL", color = Cyan, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                Surface(color = Color(0xFF123D62), shape = RoundedCornerShape(30.dp)) {
+                    Text("XNE • FREE", color = Color.White, fontSize = 9.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                StatusPill("MODE", mode)
+                StatusPill("PROFILE", "CUSTOM")
+                StatusPill("ROOT", "NOT REQUIRED")
+            }
+            Text(selectedGame, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+            Text("Pilih profil game dan sesuaikan preferensi bermain.", color = Color(0xFFB7C9E0), fontSize = 11.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                listOf("PERFORMANCE", "BALANCED", "BATTERY").forEach { item ->
+                    FilterChip(selected = mode == item, onClick = { mode = item }, label = { Text(item, fontSize = 8.sp) })
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(13.dp))
+    Text("GAME PROFILE", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black)
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 7.dp)) {
+        items(games) { game ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = if (selectedGame == game) Color(0xFF123B62) else Panel),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.width(145.dp).clickable { selectedGame = game }
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(if (game == "Mobile Legends") "MLBB" else if (game == "Free Fire") "FF" else if (game == "PUBG Mobile") "PUBG" else "GI", color = Cyan, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    Text(game, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(if (selectedGame == game) "SELECTED" else "PILIH PROFIL", color = Muted, fontSize = 8.sp)
+                }
+            }
+        }
+    }
+    Text("CONTROL PANEL", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black)
+    CardBlock {
+        Text("Render Quality", color = Color.White, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Smooth", "Balanced", "HD").forEach { value ->
+                FilterChip(selected = graphics == value, onClick = { graphics = value }, label = { Text(value, fontSize = 10.sp) })
+            }
+        }
+        Divider(color = Color(0xFF263A51))
+        Text("Frame Preference", color = Color.White, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("Normal", "High", "Ultra").forEach { value ->
+                FilterChip(selected = frame == value, onClick = { frame = value }, label = { Text(value, fontSize = 10.sp) })
+            }
+        }
+        Surface(color = Color(0xFF102B40), shape = RoundedCornerShape(12.dp)) {
+            Text("Preset tersimpan di halaman ini saja. Pengaturan ini belum mengubah grafis game atau performa sistem Android.", color = Color(0xFF9CCBDD), fontSize = 10.sp, modifier = Modifier.padding(11.dp))
+        }
+    }
+}
+@Composable
+private fun StatusPill(label: String, value: String) {
+    Surface(color = Color(0x5522A9E8), shape = RoundedCornerShape(30.dp)) {
+        Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
+            Text(label, color = Muted, fontSize = 7.sp, fontWeight = FontWeight.Bold)
+            Text(value, color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
