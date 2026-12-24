@@ -109,30 +109,58 @@ private fun XNewEraApp() {
         Surface(Modifier.fillMaxSize(), color = Bg) {
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.weight(1f)) {
-                        Text("X NEW ERA", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                        Text("DEVICE & GAMING CONTROL", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 5.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(15.dp),
+                        color = Color(0xFF12395B),
+                        modifier = Modifier.size(46.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("X", color = Cyan, fontSize = 27.sp, fontWeight = FontWeight.Black)
+                        }
                     }
-                    Surface(color = Panel2, shape = RoundedCornerShape(50)) {
-                        Text("ZYVEX • FREE", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("X NEW ERA", color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                        Text("DEVICE CONTROL CENTER", color = Muted, fontSize = 9.sp, letterSpacing = 1.7.sp)
+                    }
+                    Surface(color = Color(0xFF102A3D), shape = RoundedCornerShape(50), border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF1C5874))) {
+                        Row(Modifier.padding(horizontal = 11.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(Modifier.size(6.dp).background(Cyan, RoundedCornerShape(50)))
+                            Text("BETA", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                        }
                     }
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(17.dp))
                 when (selectedTab) {
                     "Home", "Gaming" -> {
                         if (selectedTab == "Home") {
-                            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Panel), modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.background(Brush.linearGradient(listOf(Color(0xFF123C70), Color(0xFF10283F), Panel))).padding(18.dp)) {
-                                    Text("XNE PERFORMANCE HUB", color = Cyan, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                                    Spacer(Modifier.height(10.dp))
-                                    Text("YOUR DEVICE.\nYOUR CONTROL.", color = Color.White, fontSize = 25.sp, lineHeight = 29.sp, fontWeight = FontWeight.Black)
-                                    Text("Gaming • Overlay • Device control • X Modules", color = Color(0xFFB8C8D9), fontSize = 11.sp)
-                                    Spacer(Modifier.height(14.dp))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Metric("TOOLS", tools.size.toString())
-                                        Metric("MODE", "BALANCE")
-                                        Metric("BUILD", "BETA")
+                            Card(
+                                shape = RoundedCornerShape(25.dp),
+                                colors = CardDefaults.cardColors(containerColor = Panel),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Box {
+                                    Box(Modifier.matchParentSize().background(Brush.linearGradient(listOf(Color(0xFF123D68), Color(0xFF10283D), Color(0xFF101A29)))))
+                                    Box(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 16.dp).size(104.dp).background(Color(0x2238D9F5), RoundedCornerShape(52.dp)))
+                                    Column(Modifier.padding(19.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                            Surface(color = Color(0x3338D9F5), shape = RoundedCornerShape(6.dp)) {
+                                                Text("CONTROL HUB", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.3.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp))
+                                            }
+                                            Text("•", color = Color(0xFF6E91AE), fontSize = 12.sp)
+                                            Text("PERSONAL DEVICE", color = Color(0xFFB8C8D9), fontSize = 8.sp, letterSpacing = 1.sp)
+                                        }
+                                        Spacer(Modifier.height(13.dp))
+                                        Text("TAKE CONTROL\nOF YOUR DEVICE.", color = Color.White, fontSize = 24.sp, lineHeight = 28.sp, fontWeight = FontWeight.Black, letterSpacing = 0.2.sp)
+                                        Spacer(Modifier.height(5.dp))
+                                        Text("Gaming tools, system insights and floating controls.", color = Color(0xFFB8C8D9), fontSize = 10.sp, lineHeight = 15.sp)
+                                        Spacer(Modifier.height(17.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                                            Metric("TOOLS", tools.size.toString())
+                                            Metric("PROFILE", "BALANCED")
+                                            Metric("VERSION", "0.3")
+                                        }
                                     }
                                 }
                             }
@@ -166,18 +194,28 @@ private fun XNewEraApp() {
                                         else -> { selectedTool = tool; selectedTab }
                                     }
                                 }) {
-                                    Column(Modifier.padding(12.dp)) {
-                                        Surface(color = Panel2, shape = RoundedCornerShape(10.dp)) {
-                                            Box(Modifier.sizeIn(minWidth = 38.dp, minHeight = 36.dp).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
-                                                Text(tool.icon, color = Cyan, fontSize = if (tool.icon.length > 2) 11.sp else 19.sp, fontWeight = FontWeight.Bold)
+                                    Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                                            Surface(
+                                                color = Color(0xFF18334B),
+                                                shape = RoundedCornerShape(12.dp),
+                                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF244D69))
+                                            ) {
+                                                Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                                                    Text(tool.icon, color = Cyan, fontSize = if (tool.icon.length > 2) 10.sp else 20.sp, fontWeight = FontWeight.ExtraBold)
+                                                }
                                             }
+                                            Text("↗", color = Color(0xFF66849D), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                                         }
-                                        Spacer(Modifier.height(8.dp))
-                                        Text(tool.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                        Spacer(Modifier.height(3.dp))
-                                        Text(tool.detail, color = Muted, fontSize = 9.sp, lineHeight = 12.sp, minLines = 2)
-                                        Spacer(Modifier.height(7.dp))
-                                        Text("BUKA →", color = Cyan, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                        Spacer(Modifier.height(12.dp))
+                                        Text(tool.title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(tool.detail, color = Muted, fontSize = 9.sp, lineHeight = 13.sp, minLines = 2, maxLines = 2)
+                                        Spacer(Modifier.height(11.dp))
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                            Box(Modifier.size(5.dp).background(Cyan, RoundedCornerShape(50)))
+                                            Text("OPEN TOOL", color = Cyan, fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                                        }
                                     }
                                 }
                             }
